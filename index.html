@@ -173,56 +173,68 @@
   </div>
 
   <script>
-    const noBtn = document.getElementById("noBtn");
-    const yesBtn = document.getElementById("yesBtn");
-    const finalScreen = document.getElementById("finalScreen");
-    const heartsContainer = document.getElementById("hearts");
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const finalScreen = document.getElementById("finalScreen");
+  const heartsContainer = document.getElementById("hearts");
 
-    // NO button runs away
-    noBtn.addEventListener("mouseover", () => {
-      const maxX = 200;
-      const maxY = 60;
-      const x = Math.random() * maxX - maxX / 2;
-      const y = Math.random() * maxY - maxY / 2;
-      noBtn.style.transform = `translate(${x}px, ${y}px)`;
-    });
+  // Floating background hearts
+  function createFloatingHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = "❤️";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = 4 + Math.random() * 3 + "s";
+    heartsContainer.appendChild(heart);
+    setTimeout(() => heart.remove(), 7000);
+  }
+  setInterval(createFloatingHeart, 400);
 
-    // YES clicked → love explosion
-    yesBtn.addEventListener("click", () => {
-      finalScreen.style.display = "flex";
-      createConfetti();
-    });
+  // YES clicked → love explosion
+  yesBtn.addEventListener("click", () => {
+    finalScreen.style.display = "flex";
+    createConfetti();
+  });
 
-    // Floating background hearts
-    function createFloatingHeart() {
-      const heart = document.createElement("div");
-      heart.className = "heart";
-      heart.textContent = "❤️";
-      heart.style.left = Math.random() * 100 + "vw";
-      heart.style.animationDuration = 4 + Math.random() * 3 + "s";
-      heartsContainer.appendChild(heart);
+  // Make NO button run away HARD
+  function moveNoButton() {
+    const card = document.querySelector(".card");
+    const cardRect = card.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
 
-      setTimeout(() => heart.remove(), 7000);
+    const maxX = cardRect.width - btnRect.width;
+    const maxY = cardRect.height - btnRect.height;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+
+  // Trigger on any approach
+  noBtn.addEventListener("mouseenter", moveNoButton);
+  noBtn.addEventListener("mousemove", moveNoButton);
+  noBtn.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  // Confetti hearts
+  function createConfetti() {
+    for (let i = 0; i < 40; i++) {
+      const confetti = document.createElement("div");
+      confetti.className = "confetti";
+      confetti.textContent = "❤️";
+      confetti.style.left = "50%";
+      confetti.style.top = "50%";
+      confetti.style.setProperty("--x", `${Math.random()*600 - 300}px`);
+      confetti.style.setProperty("--y", `${Math.random()*600 - 300}px`);
+      document.body.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 1500);
     }
-
-    setInterval(createFloatingHeart, 400);
-
-    // Confetti hearts
-    function createConfetti() {
-      for (let i = 0; i < 40; i++) {
-        const confetti = document.createElement("div");
-        confetti.className = "confetti";
-        confetti.textContent = "❤️";
-        confetti.style.left = "50%";
-        confetti.style.top = "50%";
-        confetti.style.setProperty("--x", `${Math.random()*600 - 300}px`);
-        confetti.style.setProperty("--y", `${Math.random()*600 - 300}px`);
-        document.body.appendChild(confetti);
-
-        setTimeout(() => confetti.remove(), 1500);
-      }
-    }
-  </script>
+  }
+</script>
 
 </body>
 </html>
